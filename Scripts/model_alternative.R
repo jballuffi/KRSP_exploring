@@ -19,15 +19,13 @@ rattle <- readRDS("Output/Data/rattle_cleaned_litters.rds")
 
 #formula for growth rate
 d_GR <- bf(
-  growthrate_std ~ cones_std
-  + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
+  growthrate_std ~ cones_std + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
 #formula for litter size
 d_LS <- bf(
-  littersize_std ~ cones_std
-  + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
+  littersize_std ~ cones_std + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
@@ -69,14 +67,12 @@ summary(density_high_model)
 
 #write out model formulas
 f_GR <- bf(
-  growthrate_std ~ density_std + cones_std
-  + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
+  growthrate_std ~ density_std + cones_std + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
 f_LS <- bf(
-  littersize_std ~ density_std + cones_std
-  + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
+  littersize_std ~ density_std + cones_std + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
@@ -119,14 +115,12 @@ summary(food_nobucket_model)
 
 #write out model formulas
 c_GR <- bf(
-  growthrate_std ~ density_std + cones_std
-  + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
+  growthrate_std ~ density_std + cones_std + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
 c_LS <- bf(
-  littersize_std ~ density_std + cones_std
-  + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
+  littersize_std ~ density_std + cones_std + mother_age_std + mother_age2_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
@@ -163,14 +157,12 @@ cache_large_model <- brm(
 
 #First test if there is a difference in chickadees and controls
 r_GR <- bf(
-  growthrate_std ~ density_std + cones_std
-  + bjulian_std + mast + sexratio
+  growthrate_std ~ density_std + cones_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
 r_LS <- bf(
-  littersize_std ~ density_std + cones_std
-  + bjulian_std + mast + sexratio
+  littersize_std ~ density_std + cones_std + bjulian_std + mast + sexratio
   + (1|gridyear) + (1|mother_byear),
   family = gaussian())
 
