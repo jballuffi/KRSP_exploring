@@ -15,6 +15,20 @@ rattle <- readRDS("Output/Data/rattle_cleaned_litters.rds")
 
 
 
+# cache size in controls --------------------------------------------------
+
+#there's no difference between cache sizes of the density categories
+ggplot(controls)+
+  geom_density(aes(x = cache_prev, fill = density_cat), alpha = 0.4)
+
+#mast year and density do correlate. Mast year has lower density
+ggplot(controls)+
+  geom_boxplot(aes(x = mast, y = density_std))
+
+summary(lm(density_std ~ mast, controls))
+
+
+
 # control density models ----------------------------------------------------------
 
 #formula for growth rate
