@@ -110,7 +110,6 @@ summary(food_nobucket_model)
 
 
 
-
 # cache models ------------------------------------------------------------
 
 #write out model formulas
