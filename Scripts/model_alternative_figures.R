@@ -33,7 +33,6 @@ get_post <- function(mod, catvar){
 
 
 
-
 # Control density models --------------------------------------------------
 
 low_dens_mod <- readRDS("Output/Models/alternative_models/density_low.rds")
