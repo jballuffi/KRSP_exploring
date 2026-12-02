@@ -28,33 +28,6 @@ rattle_control_mod <- readRDS("Output/Models/alternative_models/rattle_control.r
 
 
 
-# create functions --------------------------------------------------------
-
-#write function to collect covariance draws for density plot
-get_draws <- function(mod, catvar){
-  draws <- as_draws_df(mod)
-  sig_gr <- draws$sigma_growthratestd
-  sig_ls <- draws$sigma_littersizestd
-  rho  <- draws$rescor__growthratestd__littersizestd
-  cov_draws <- as.data.table(rho * sig_gr * sig_ls)
-  names(cov_draws) <- c("Covariance")
-  cov_draws[, Treatment := catvar]
-  return(cov_draws)
-}
-
-#write function to get posterior predictions for ellipse figures
-get_post <- function(mod, catvar){
-  gr <- posterior_predict(mod, resp = "growthratestd")
-  ls <- posterior_predict(mod, resp = "littersizestd")
-  joint <- data.frame(
-    gr = rowMeans(gr),
-    ls = rowMeans(ls),
-    Treatment = catvar)
-  return(joint)
-}
-
-
-
 # Control models --------------------------------------------------
 
 ### Density plots
