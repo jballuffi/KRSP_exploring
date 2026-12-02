@@ -9,26 +9,18 @@ cache <- readRDS("Output/Data/cache_cleaned_litters.rds")
 rattle <- readRDS("Output/Data/rattle_cleaned_litters.rds")
 
 
+
+# some minor variable prep ------------------------------------------------
+
 #square litter size
 controls[, littersize2 := littersize^2]
 controls[, littersize_int := as.factor(littersize)]
-
-
-#alternative model where the response is the rate
-# model <- glmer(
-#   cbind(ars, littersize - ars) ~ grid + bjulian_std + growthrate + littersize + mast + (1|year),
-#   family = binomial(link = "logit"),
-#   data = controls
-# )
-
-
-
-# Exploring ARS in controls for different conditions, mast vs. non-mast and low density vs. high density -------------------------------------------------
 
 #change mast year
 controls[mast == "yes", mast := "mast"]
 controls[mast == "no", mast := "non-mast"]
 
+#get median density
 med_dens <- median(controls$density)
 
 #create binary category for density
@@ -40,6 +32,11 @@ controls[, .N, density_bin]
 controls[, mast_dens := paste0(mast, " + ", density_bin)]
 controls[, .N, mast_dens]
 
+
+
+# Control Model: how to get the best ARS under different mast vs. non-mast and low density vs. high density -------------------------------------------------
+
+#model ARS in response to the interaction of litter size, growth rate, and mast+density category
 mod <- glmer(ars ~ grid + bjulian_std + offset(log(littersize))*growthrate*mast_dens + (1|year),
                      data = controls,
                      family = poisson(link = "log"),
@@ -62,8 +59,9 @@ ggplot(pred)+
 
 
 
-# exploring ARS in different food add conditions --------------------------
+# Food Model: how to get best ARS under different food treatment --------------------------
 
+#model ARS in response to the interaction between litter size, growth rate and treatment (mother-level)
 mod_food <- glmer(ars ~ grid + bjulian_std + offset(log(littersize))*treatment_ind*growthrate + (1|year),
              data = food,
              family = poisson(link = "log"),
@@ -85,8 +83,9 @@ ggplot(pred_food)+
 
 
 
-# exploring ARS and cache size --------------------------------------------
+# Cache model: how to get the best ARS under different natural food conditions --------------------------------------------
 
+#model ARS in response to the interaction between litter size, growth rate, and cache size (category)
 mod_cache <- glmer(ars ~ grid + bjulian_std + offset(log(littersize))*cache_cat*growthrate + (1|year),
                   data = cache,
                   family = poisson(link = "log"),
