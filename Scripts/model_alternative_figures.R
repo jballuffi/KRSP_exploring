@@ -12,19 +12,16 @@ low_dens_mod <- readRDS("Output/Models/alternative_models/density_low.rds")
 med_dens_mod <- readRDS("Output/Models/alternative_models/density_medium.rds")
 high_dens_mod <- readRDS("Output/Models/alternative_models/density_high.rds")
 
-food_control_mod <- readRDS("Output/Models/alternative_models/food_control.rds")
+control_food_mod <- readRDS("Output/Models/alternative_models/food_control.rds")
 bucket_mod <- readRDS("Output/Models/alternative_models/food_bucket.rds")
 nobucket_mod <- readRDS("Output/Models/alternative_models/food_nobucket.rds")
 
-#read in models
 small_mod <- readRDS("Output/Models/alternative_models/cache_small.rds")
 med_mod <- readRDS("Output/Models/alternative_models/cache_medium.rds")
 large_mod <- readRDS("Output/Models/alternative_models/cache_large.rds")
 
-#read models
 rattle_mod <- readRDS("Output/Models/alternative_models/rattle_rattle.rds")
-rattle_control_mod <- readRDS("Output/Models/alternative_models/rattle_control.rds")
-#chickadee_mod <- readRDS("Output/Models/alternative_models/rattle_chickadee.rds")
+control_rattle_mod <- readRDS("Output/Models/alternative_models/rattle_control.rds")
 
 
 
@@ -77,7 +74,7 @@ post_density <- rbind(post_lowd, post_medd, post_highd)
 ### Density plots
 
 #get draws for each model
-cov_draws_c <- get_draws(food_control_mod, "Control")
+cov_draws_c <- get_draws(control_food_mod, "Control")
 cov_draws_b <- get_draws(bucket_mod, "Bucket")
 cov_draws_nb <- get_draws(nobucket_mod, "No Bucket")
 
@@ -95,7 +92,7 @@ cov_food <- rbind(cov_draws_c, cov_draws_b, cov_draws_nb)
 ### Ellipse figure
 
 #get posterior predictions for each model
-post_c <- get_post(food_control_mod, "Control")
+post_c <- get_post(control_food_mod, "Control")
 post_b <- get_post(bucket_mod, "Bucket")
 post_nb <- get_post(nobucket_mod, "No Bucket")
 
@@ -114,54 +111,31 @@ post_food <- rbind(post_c, post_b, post_nb)
 
 ### Linear predictions
 
-#create predictions for both responses
-foodcontrol_pred <- as.data.table(ggpredict(food_control_mod, terms = c("density_std"))) #soluble biomass (sb)
+control_pred <- make_pred(control_food_mod, "Control")
+bucket_pred <- make_pred(bucket_mod, "Bucket")
+nobucket_pred <- make_pred(nobucket_mod, "No Bucket")
 
-#rename response variables
-foodcontrol_pred[response.level == "growthratestd", response.level := "Growth rate"]
-foodcontrol_pred[response.level == "littersizestd", response.level := "Litter size"]
+food_pred <- rbind(control_pred, bucket_pred, nobucket_pred)
 
-#rename group
-foodcontrol_pred[, group := "Control"]
-
-#create predictions for both responses
-bucket_pred <- as.data.table(ggpredict(bucket_mod, terms = c("density_std"))) #soluble biomass (sb)
-
-#rename response variables
-bucket_pred[response.level == "growthratestd", response.level := "Growth rate"]
-bucket_pred[response.level == "littersizestd", response.level := "Litter size"]
-
-#rename group
-bucket_pred[, group := "Bucket"]
-
-#create predictions for both responses
-nobucket_pred <- as.data.table(ggpredict(nobucket_mod, terms = c("density_std"))) #soluble biomass (sb)
-
-#rename response variables
-nobucket_pred[response.level == "growthratestd", response.level := "Growth rate"]
-nobucket_pred[response.level == "littersizestd", response.level := "Litter size"]
-
-#rename group
-nobucket_pred[, group := "No Bucket"]
-
-food_pred <- rbind(foodcontrol_pred, bucket_pred, nobucket_pred)
-
-Pred_food <- 
+(Pred_food <- 
     ggplot(food_pred)+
     geom_ribbon(aes(x = x, ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.2)+
     geom_line(aes(x = x, y = predicted, color = group), linewidth = 1)+
     scale_color_manual(values = treatment_ind_cols)+
     scale_fill_manual(values = treatment_ind_cols)+
     guides(color = guide_legend(nrow = 3), fill = guide_legend(nrow = 3))+
-    labs(x = "Density", y = NULL, subtitle = "B) Food model", color = "Treatment", fill = "Treatment")+
+    labs(x = "Density", y = NULL, subtitle = "A) Food models", color = "Treatment", fill = "Treatment")+
     facet_wrap(~response.level, ncol = 1, nrow = 2, scales = "free")+
     theme1+
     theme(legend.position = "bottom", legend.key.size = unit(.4, "cm"))
+)
   
 
 
-
 # cache models -----------------------------------------------------------
+
+
+### Density figure
 
 #get draws for each model
 cov_draws_small <- get_draws(small_mod, "small")
@@ -177,6 +151,9 @@ cov_cache <- rbind(cov_draws_small, cov_draws_med, cov_draws_large)
   scale_fill_manual(values = cache_cols)+
   labs(subtitle = "C) Cache size", x = "Covariance (GR, LS)", y = "Density", fill = "Cache size")+
   theme1)
+
+
+### Ellipse figure
 
 #get posterior predictions for each model
 post_small <- get_post(small_mod, "small")
@@ -196,12 +173,35 @@ post_cache <- rbind(post_small, post_med, post_large)
     theme1)
 
 
+### Linear predictions
+
+small_pred <- make_pred(small_mod, "small")
+med_pred <- make_pred(med_mod, "medium")
+large_pred <- make_pred(large_mod, "large")
+
+cache_pred <- rbind(small_pred, med_pred, large_pred)
+
+(Pred_cache <- 
+    ggplot(cache_pred)+
+    geom_ribbon(aes(x = x, ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.2)+
+    geom_line(aes(x = x, y = predicted, color = group), linewidth = 1)+
+    scale_color_manual(values = cache_cols)+
+    scale_fill_manual(values = cache_cols)+
+    guides(color = guide_legend(nrow = 3), fill = guide_legend(nrow = 3))+
+    labs(x = "Density", y = NULL, subtitle = "B) Cache models", color = "Cache size", fill = "Cache size")+
+    facet_wrap(~response.level, ncol = 1, nrow = 2, scales = "free")+
+    theme1+
+    theme(legend.position = "bottom", legend.key.size = unit(.4, "cm"))
+)
+
+
+
 
 # Rattle models ----------------------------------------------------------
 
 #get draws for each model
 cov_draws_rattle <- get_draws(rattle_mod, "Rattle")
-cov_draws_rattlec <- get_draws(rattle_control_mod, "Control")
+cov_draws_rattlec <- get_draws(control_rattle_mod, "Control")
 #cov_draws_chick <- get_draws(chickadee_mod, "Chickadee")
 
 #bind together
@@ -217,7 +217,7 @@ cov_playback <- rbind(cov_draws_rattle, cov_draws_rattlec)
 
 #get posterior predictions for each model
 post_r <- get_post(rattle_mod, "Rattle")
-post_rc <- get_post(rattle_control_mod, "Control")
+post_rc <- get_post(control_rattle_mod, "Control")
 #post_chick <- get_post(chickadee_mod, "Chickadee")
 
 #bind together
@@ -233,10 +233,37 @@ post_playback <- rbind(post_r, post_rc)
     theme1)
 
 
+### Linear predictions
+
+rattle_pred <- make_pred(rattle_mod, "Rattle")
+control_rattle_pred <- make_pred(control_rattle_mod, "Control")
+
+rattle_pred <- rbind(rattle_pred, control_rattle_pred)
+
+(Pred_rattle <- 
+    ggplot(rattle_pred)+
+    geom_ribbon(aes(x = x, ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.2)+
+    geom_line(aes(x = x, y = predicted, color = group), linewidth = 1)+
+    scale_color_manual(values = treatment_gr_cols)+
+    scale_fill_manual(values = treatment_gr_cols)+
+    guides(color = guide_legend(nrow = 3), fill = guide_legend(nrow = 3))+
+    labs(x = "Density", y = NULL, subtitle = "C) Playback models", color = "Treatment", fill = "Treatment")+
+    facet_wrap(~response.level, ncol = 1, nrow = 2, scales = "free")+
+    theme1+
+    theme(legend.position = "bottom", legend.key.size = unit(.4, "cm"))
+)
+
+
+
+
+# create and save figures -------------------------------------------------
 
 dist_fig <- ggarrange(density_dist, food_dist, cache_dist, playback_dist, ncol = 1, nrow = 4)
 
 ellipse_fig <- ggarrange(density_ellipse, food_ellipse, cache_ellipse, playback_ellipse, ncol = 1, nrow = 4)
 
+prediction_fig <- ggarrange(Pred_food, Pred_cache, Pred_rattle, ncol = 3, nrow = 1)
+
 ggsave("Output/Figures/Posterior_distributions_alternative.jpeg", dist_fig, width = 5, height = 10, unit = "in")
 ggsave("Output/Figures/ellipse_predictions_alternative.jpeg", ellipse_fig, width = 4, height = 10, unit = "in")
+ggsave("Output/Figures/prediction_linear_alternatives.jpeg", prediction_fig, width = 10, height = 7, unit = "in")
